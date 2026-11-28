@@ -25,3 +25,22 @@ DENSE_RANK() OVER (PARTITION BY lpa.practice_area
 FROM law_practice_area as lpa 
 JOIN lawyer as l ON lpa.lawyer_id = l.lawyer_id
 JOIN case_lawyer as cl ON lpa.lawyer_id = cl.lawyer_id;
+
+-- Q5 (QR8): Lawyers who do not have any cases
+SELECT l.name, cl.case_number
+FROM lawyer as l
+LEFT JOIN case_lawyer as cl ON l.lawyer_id = cl.lawyer_id
+WHERE cl.case_number IS NULL
+UNION ALL
+SELECT l.name, cl.case_number
+FROM lawyer as l
+RIGHT JOIN case_lawyer as cl ON l.lawyer_id = cl.lawyer_id
+WHERE cl.case_number IS NULL;
+
+-- case number 1022
+-- Q6 (C11):  Delete client’s case through Client ID (Foreign Key)
+DELETE FROM case_client 
+WHERE client_id = 12;
+
+-- insertion clause to add back to case_client table
+-- INSERT INTO case_client (case_number, client_id, role) VALUES (1022, 12, 'Injured Party');
