@@ -44,3 +44,66 @@ WHERE client_id = 12;
 
 -- insertion clause to add back to case_client table
 -- INSERT INTO case_client (case_number, client_id, role) VALUES (1022, 12, 'Injured Party');
+
+-- Q7 (QR2): List all case files created each month by case type
+CREATE VIEW monthly_cases AS
+SELECT DATE_FORMAT(open_date, '%Y-%m') AS Month,
+Case_type, COUNT(*) AS Number_of_Cases
+FROM cases
+GROUP BY DATE_FORMAT(open_date, '%Y-%m'), case_type;
+
+SELECT *
+FROM monthly_cases
+ORDER BY Month, case_type;
+
+-- Q8 (QR4): Cases that have more than 50% remaining balance unpaid
+SELECT case_number, case_type, total_fee,
+       total_fee - COALESCE((
+           SELECT SUM(p.amount)
+           FROM payment AS p
+           WHERE p.case_number = c.case_number
+       ), 0) AS Remaining_Balance
+FROM cases AS c
+HAVING Remaining_Balance > total_fee * 0.50;
+
+-- Q9 (QR5): Count the number of documents within each case
+SELECT c.case_number, c.case_type,
+       COUNT(d.document_id) AS Number_of_Documents
+FROM cases AS c
+LEFT JOIN document AS d
+ON c.case_number = d.case_number
+GROUP BY c.case_number, c.case_type
+HAVING COUNT(d.document_id) >= 0;
+
+-- Q10 (QR6): Each client's most recent payment towards their balance
+SELECT client_id, Client_Name, case_number, case_type, amount, payment_date
+FROM (
+    SELECT c.client_id, c.name AS Client_Name, p.case_number, ca.case_type,
+           p.amount, p.payment_date,
+           ROW_NUMBER() OVER (
+               PARTITION BY c.client_id
+               ORDER BY p.payment_date DESC, p.payment_number DESC
+           ) AS Payment_Rank
+    FROM client AS c
+    JOIN payment AS p ON c.client_id = p.client_id
+    JOIN cases AS ca ON p.case_number = ca.case_number
+) AS Recent_Payments
+WHERE Payment_Rank = 1;
+
+-- Q11 (QR9): Find clients by name
+SELECT client_id, name, email
+FROM client
+WHERE name LIKE '%Lopez%';
+
+-- Q12 (QR10): Reassign a case from one lawyer to another
+START TRANSACTION;
+
+UPDATE case_lawyer
+SET lawyer_id = 2,
+    date_assigned = CURRENT_DATE
+WHERE case_number = 1001
+AND lawyer_id = 1;
+COMMIT;
+SELECT *
+FROM case_lawyer
+WHERE case_number = 1001;
