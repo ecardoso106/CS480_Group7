@@ -1,6 +1,6 @@
 CS480_Group7: Kidris Law Offices Database
 
-CS 480 Database Systems, Fall 2026, Team 7: Kaitlyn Aquino, Elizabeth Cardoso, Kike Idris, Aiden Pina-Ontiveros
+CS 480 Database Systems, Fall 2026, Team 7: Kaitlyn Aquino, Elizabeth Cardoso, Kike Idris, Aidan Pina-Ontiveros
 
 ## Repository contents
  
