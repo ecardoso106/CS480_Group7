@@ -15,30 +15,30 @@ CS 480 Database Systems, Fall 2026, Team 7: Kaitlyn Aquino, Elizabeth Cardoso, K
 
 ## Prerequisites
 
-Before running the project, make sure the following are installed:
+Before running the project, install the following:
+
+### Required Software
 
 - MySQL Server
+- MySQL Workbench
 - Python 3.10 or newer
-- A MySQL client such as:
-  - MySQL Workbench (recommended)
-  - VS Code Database Client JDBC Extension
-  - MySQL Command Line Client
+- Visual Studio Code
 
-Verify that Python is installed:
+### Verify Python Installation
 
-### Windows
+#### Windows (PowerShell)
 
 ```powershell
 py --version
 ```
 
-### macOS/Linux
+#### macOS
 
 ```bash
 python3 --version
 ```
 
-Verify that MySQL is installed:
+### Verify MySQL Installation
 
 ```bash
 mysql --version
@@ -46,85 +46,80 @@ mysql --version
 
 ---
 
-## 1. Create the Database
+## Project Setup Overview
 
-Navigate to the repository folder containing:
+This project uses two applications:
 
-```text
-schema.sql
-data.sql
-queries.sql
-app.py
-requirements.txt
+### MySQL Workbench
+
+Used for:
+
+- Creating the database
+- Loading sample data
+- Running and testing SQL queries
+
+### VS Code
+
+Used for:
+
+- Creating the Python virtual environment
+- Installing project dependencies
+- Setting environment variables
+- Running the Flask application
+
+---
+
+## 1. Create the Database (MySQL Workbench)
+
+Open MySQL Workbench and connect to your local MySQL server.
+
+### Create the Schema
+
+1. Open `schema.sql`.
+2. Execute the entire script.
+
+### Load Sample Data
+
+1. Open `data.sql`.
+2. Execute the entire script.
+
+### Verify the Database
+
+Execute:
+
+```sql
+SHOW DATABASES;
 ```
 
-### Option A: Using MySQL Workbench (Recommended)
-
-1. Open MySQL Workbench and connect to your local MySQL server.
-2. Open `schema.sql`.
-3. Execute the entire script.
-4. Open `data.sql`.
-5. Execute the entire script.
-6. Refresh the Schemas panel.
-
-You should now see:
+You should see:
 
 ```text
 group_7
 ```
 
-with all project tables.
-
-### Option B: Using the MySQL Command Line
-
-#### Windows Command Prompt (cmd)
-
-Open Command Prompt, navigate to the repository folder, and run:
-
-```cmd
-mysql -u root -p < schema.sql
-mysql -u root -p < data.sql
-```
-
-#### macOS/Linux Terminal
-
-```bash
-mysql -u root -p < schema.sql
-mysql -u root -p < data.sql
-```
-
-#### Windows PowerShell
-
-PowerShell does not support MySQL input redirection (`<`) the same way as Command Prompt.
-
-Instead:
-
-```powershell
-mysql -u root -p
-```
-
 Then execute:
 
 ```sql
-source schema.sql;
-source data.sql;
+USE group_7;
+SHOW TABLES;
 ```
 
-Alternatively, use MySQL Workbench as described above.
+to verify that the tables were created successfully.
 
-### Database Reset
+### Resetting the Database
 
 Running `schema.sql` drops and recreates the `group_7` database.
 
-Running `data.sql` reloads the sample data.
+Running `data.sql` reloads the original sample data.
 
-Always run both scripts together when resetting the database. Running `data.sql` by itself may result in duplicate key errors.
+If you need a clean database, run both scripts again in this order:
+
+1. `schema.sql`
+2. `data.sql`
 
 ---
 
-## 2. Run the D4 Queries
-
-### MySQL Workbench
+## 2. Run the D4 Queries (MySQL Workbench)
 
 Open:
 
@@ -134,33 +129,15 @@ queries.sql
 
 and execute the script.
 
-### Command Line
-
-```bash
-mysql -u root -p -t < queries.sql
-```
+The query results will appear in the MySQL Workbench Results Grid.
 
 ---
 
-## 3. Create and Activate a Python Virtual Environment
+## 3. Open the Project in VS Code
 
-Open a terminal in the repository folder.
+Open the repository folder in VS Code.
 
-Before continuing, verify that you are in the correct folder:
-
-### Windows
-
-```powershell
-dir
-```
-
-### macOS/Linux
-
-```bash
-ls
-```
-
-You should see:
+The project directory should contain:
 
 ```text
 app.py
@@ -170,7 +147,17 @@ data.sql
 queries.sql
 ```
 
-If you do not see these files, navigate into the repository folder before proceeding.
+Open a terminal:
+
+```text
+Terminal → New Terminal
+```
+
+All remaining steps are performed in the VS Code terminal.
+
+---
+
+## 4. Create the Python Virtual Environment (VS Code Terminal)
 
 ### Windows
 
@@ -180,39 +167,25 @@ Create the virtual environment:
 py -m venv .venv
 ```
 
-Activate it:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-If you receive the error:
-
-```text
-running scripts is disabled on this system
-```
-
-run:
+If PowerShell blocks script execution, run:
 
 ```powershell
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 ```
 
-Then activate the environment again:
+Activate the virtual environment:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-A successful activation will look similar to:
+Successful activation should display something similar to:
 
 ```text
-(.venv) PS C:\...
+(.venv) PS C:\path\to\project>
 ```
 
-> **Note:** On many Windows systems, `py` works even when `python` does not. If `python` is not recognized, use `py` instead.
-
-### macOS/Linux
+### macOS
 
 Create the virtual environment:
 
@@ -226,7 +199,7 @@ Activate it:
 source .venv/bin/activate
 ```
 
-A successful activation will look similar to:
+Successful activation should display something similar to:
 
 ```text
 (.venv) user@computer %
@@ -234,29 +207,37 @@ A successful activation will look similar to:
 
 ---
 
-## 4. Install Dependencies
+## 5. Install Dependencies (VS Code Terminal)
 
-After activating the virtual environment:
+After activating the virtual environment, run:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-If you receive:
-
-```text
-Could not open requirements file
-```
-
-verify that you are in the repository folder and that `requirements.txt` is present.
+If `requirements.txt` cannot be found, verify that you opened the repository folder in VS Code and that the terminal is currently located in that folder.
 
 ---
 
-## 5. Configure the Database Connection
+## 6. Configure the Database Connection (VS Code Terminal)
 
-The application reads connection settings from environment variables.
+The application reads database credentials from environment variables.
 
-Only the MySQL root password is required. All other values default to:
+Only the MySQL root password is required.
+
+### Windows
+
+```powershell
+$env:DB_PASSWORD="your_mysql_root_password"
+```
+
+### macOS
+
+```bash
+export DB_PASSWORD="your_mysql_root_password"
+```
+
+Optional settings (defaults shown below):
 
 ```text
 DB_HOST=127.0.0.1
@@ -265,39 +246,9 @@ DB_USER=root
 DB_NAME=group_7
 ```
 
-### Windows PowerShell
-
-```powershell
-$env:DB_PASSWORD="your_mysql_root_password"
-```
-
-Optional:
-
-```powershell
-$env:DB_HOST="127.0.0.1"
-$env:DB_PORT="3306"
-$env:DB_USER="root"
-$env:DB_NAME="group_7"
-```
-
-### macOS/Linux
-
-```bash
-export DB_PASSWORD="your_mysql_root_password"
-```
-
-Optional:
-
-```bash
-export DB_HOST=127.0.0.1
-export DB_PORT=3306
-export DB_USER=root
-export DB_NAME=group_7
-```
-
 ---
 
-## 6. Run the Application
+## 7. Run the Application (VS Code Terminal)
 
 ### Windows
 
@@ -305,19 +256,13 @@ export DB_NAME=group_7
 py app.py
 ```
 
-or
-
-```powershell
-python app.py
-```
-
-### macOS/Linux
+### macOS
 
 ```bash
 python3 app.py
 ```
 
-If the application starts successfully, you should see output similar to:
+If the application starts successfully, the terminal will display something similar to:
 
 ```text
 Running on http://127.0.0.1:5001
@@ -329,57 +274,13 @@ Open the following URL in your browser:
 http://127.0.0.1:5001
 ```
 
-Press `Ctrl + C` in the terminal to stop the application.
+Press `Ctrl + C` in the VS Code terminal to stop the application.
 
 ---
 
 ## Troubleshooting
 
-### `Python was not found`
-
-**Windows**
-
-Try:
-
-```powershell
-py --version
-```
-
-and use:
-
-```powershell
-py
-```
-
-instead of:
-
-```powershell
-python
-```
-
-for all commands.
-
----
-
-### `source is not recognized`
-
-You are using Windows PowerShell.
-
-Use:
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-```
-
-instead of:
-
-```bash
-source .venv/bin/activate
-```
-
----
-
-### `Running scripts is disabled on this system`
+### PowerShell: `running scripts is disabled on this system`
 
 Run:
 
@@ -395,43 +296,37 @@ Then activate the virtual environment again:
 
 ---
 
-### `Could not open requirements.txt`
+### Windows: `Python was not found`
 
-Make sure you are in the repository folder and can see:
+Verify Python is installed:
 
-```text
-app.py
-requirements.txt
-schema.sql
-data.sql
-queries.sql
+```powershell
+py --version
 ```
 
-before running:
+Use:
 
-```bash
-pip install -r requirements.txt
+```powershell
+py
 ```
+
+instead of:
+
+```powershell
+python
+```
+
+for all commands.
 
 ---
 
-### MySQL displays `mysql>` or `->`
+### `Could not open requirements.txt`
 
-Commands such as:
+Verify:
 
-```bash
-mysql -u root -p < schema.sql
-```
-
-must be run from a terminal, not from inside the MySQL prompt.
-
-Exit MySQL first:
-
-```sql
-exit
-```
-
-Then run the command from Command Prompt, Terminal, or PowerShell.
+1. The repository folder is open in VS Code.
+2. The VS Code terminal is located in the repository root.
+3. `requirements.txt` exists in the current directory.
 
 ---
 
@@ -440,15 +335,12 @@ Then run the command from Command Prompt, Terminal, or PowerShell.
 Verify that:
 
 1. MySQL Server is running.
-2. The `group_7` database was created successfully.
-3. The password provided in `DB_PASSWORD` matches your MySQL root password.
-4. You can log in manually:
+2. `schema.sql` and `data.sql` were executed successfully.
+3. The `group_7` database exists.
+4. The password supplied in `DB_PASSWORD` matches your MySQL root password.
+5. You can successfully connect through MySQL Workbench.
 
-```bash
-mysql -u root -p
-```
-
-If login succeeds, the application should be able to connect using the same credentials.
+If MySQL Workbench can connect to the database, the application should be able to connect using the same credentials.
  
 
  ## Features
