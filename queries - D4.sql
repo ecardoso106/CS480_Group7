@@ -13,7 +13,7 @@ JOIN case_lawyer as c ON l.lawyer_id = c.lawyer_id
 GROUP BY c.lawyer_id
 HAVING COUNT(c.case_number) > 1;
 
--- Q3 (QR1): List payment totals per case
+-- Q3 (QR5): List payment totals per case
 SELECT client_id, amount, case_number, SUM(AMOUNT) OVER(PARTITION BY case_number) as Total_Per_Case
 FROM payment;
 
@@ -38,15 +38,26 @@ RIGHT JOIN case_lawyer as cl ON l.lawyer_id = cl.lawyer_id
 WHERE cl.case_number IS NULL;
 
 -- case number 1022
--- Q6 (C11):  Delete client’s case through Client ID (Foreign Key)
-DELETE FROM case_client 
-WHERE client_id = 12;
+-- Q6 (C11, C12): Delete a lawyer through a foreign key and show what ON DELETE CASCADE does
+-- law_practice_area has ON DELETE CASCADE, so deleting lawyer 20 also deletes their practice area.
+-- Lawyer 20 has no cases, so the RESTRICT rule on case_lawyer does not block it.
+-- ROLLBACK undoes the delete so the rest of the queries use the full data.
+START TRANSACTION;
+
+SELECT * FROM law_practice_area WHERE lawyer_id = 20;   -- before: 1 row
+
+DELETE FROM lawyer
+WHERE lawyer_id = 20;
+
+SELECT * FROM law_practice_area WHERE lawyer_id = 20;   -- after: 0 rows (cascaded)
+
+ROLLBACK;
 
 -- insertion clause to add back to case_client table
 -- INSERT INTO case_client (case_number, client_id, role) VALUES (1022, 12, 'Injured Party');
 
 -- Q7 (QR2): List all case files created each month by case type
-CREATE VIEW monthly_cases AS
+CREATE OR REPLACE VIEW monthly_cases AS
 SELECT DATE_FORMAT(open_date, '%Y-%m') AS Month,
 Case_type, COUNT(*) AS Number_of_Cases
 FROM cases
@@ -66,14 +77,14 @@ SELECT case_number, case_type, total_fee,
 FROM cases AS c
 HAVING Remaining_Balance > total_fee * 0.50;
 
--- Q9 (QR5): Count the number of documents within each case
+-- Q9 (QR5): Count the number of documents within each case, showing cases with more than one document
 SELECT c.case_number, c.case_type,
        COUNT(d.document_id) AS Number_of_Documents
 FROM cases AS c
 LEFT JOIN document AS d
 ON c.case_number = d.case_number
 GROUP BY c.case_number, c.case_type
-HAVING COUNT(d.document_id) >= 0;
+HAVING COUNT(d.document_id) > 1;
 
 -- Q10 (QR6): Each client's most recent payment towards their balance
 SELECT client_id, Client_Name, case_number, case_type, amount, payment_date
