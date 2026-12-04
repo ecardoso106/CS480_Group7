@@ -1,5 +1,5 @@
 use group_7;
-
+-- Queries 1-6 done by Kike, query 6 modified by Elizabeth
 -- Q1 (QR1): List the beneficiary client IDs and lawyer ID related to one principal applicant case.
 SELECT c.client_id as CID, c.name as Name, c_c.role as Role, c_c.case_number as Case_Number, l.lawyer_id as Lawyer_ID
 FROM Client as c JOIN case_client as c_c ON c.client_id = c_c.client_id
@@ -56,6 +56,7 @@ ROLLBACK;
 -- insertion clause to add back to case_client table
 -- INSERT INTO case_client (case_number, client_id, role) VALUES (1022, 12, 'Injured Party');
 
+-- Queries 7-12 done by Aiden, query 9 modified by Elizabeth
 -- Q7 (QR2): List all case files created each month by case type
 CREATE OR REPLACE VIEW monthly_cases AS
 SELECT DATE_FORMAT(open_date, '%Y-%m') AS Month,
